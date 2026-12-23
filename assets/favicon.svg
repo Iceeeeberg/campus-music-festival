@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="favicon-title favicon-desc">
+  <title id="favicon-title">AFTER HOURS · 夜幕后场</title>
+  <desc id="favicon-desc">蓝紫渐变的圆形声场光环，中央为深色圆点。</desc>
+  <defs>
+    <!-- 沿用页头 .site-logo::before 的 120° 蓝紫舞台渐变与白色声场环 -->
+    <linearGradient id="stage" gradientUnits="userSpaceOnUse" x1="-5.856" y1="10.144" x2="69.856" y2="53.856">
+      <stop offset="0" stop-color="#4E7BFF"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#stage)" stroke="#4E7BFF" stroke-opacity=".7" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="26.25" fill="none" stroke="#F7F5FF" stroke-width="3.25"/>
+  <circle cx="32" cy="32" r="10" fill="#07060D"/>
+</svg>

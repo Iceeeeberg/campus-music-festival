@@ -1,0 +1,220 @@
+/**
+ * Campus Music Festival — Design Tokens
+ * 设计方向：AFTER HOURS · 夜幕后场
+ *
+ * 使用说明：
+ * 1. 全站的设计常量都集中在 :root 中，其他 CSS 文件只通过 var(--变量名) 引用。
+ * 2. 组件优先使用语义变量（如 --color-text、--space-md、--radius-card）；
+ *    只有在需要精确控制原始色阶或间距时，才直接使用基础变量。
+ * 3. 修改主题、字体、圆角或动效节奏时优先只改本文件，避免在组件里硬编码数值。
+ * 4. 字体只引用本地字体和系统回退，不加载任何外部字体服务。
+ */
+
+:root {
+  /* ==========================================================================
+     1. 全局颜色
+     深夜背景与蓝紫光是画面的主体；黄绿色只用于主按钮、关键数字和报名区，
+     对应设计中约 5% 的强调色占比。
+     ========================================================================== */
+
+  /* 方案指定的 7 个基础品牌色 */
+  --color-bg-primary: #07060D;        /* 深夜背景 */
+  --color-bg-secondary: #110F1F;      /* 次级背景：卡片、面板、输入框表面 */
+  --color-text-primary: #F7F5FF;      /* 主文字 */
+  --color-text-secondary: #B9B5D2;    /* 次级文字：正文、说明、辅助信息 */
+  --color-blue: #4E7BFF;              /* 电光蓝：舞台灯光、图形、边缘光 */
+  --color-violet: #8B5CF6;            /* 霓虹紫：与蓝色形成光晕过渡 */
+  --color-lime: #D8FF57;              /* 强调黄绿：主按钮、关键数字、入场证 */
+
+  /* 组件常用的语义别名：让组件代码表达“用途”，而不是重复描述颜色 */
+  --color-bg: var(--color-bg-primary);
+  --color-surface: var(--color-bg-secondary);
+  --color-text: var(--color-text-primary);
+  --color-text-muted: var(--color-text-secondary);
+  --color-accent: var(--color-lime);
+  --color-on-accent: var(--color-bg-primary); /* 黄绿底上的文字，保证高对比度 */
+
+  /* 派生表面与半透明色：用于深色背景上的层级、导航和遮罩 */
+  --color-surface-raised: #19162B;               /* 比次级背景略亮的抬升表面 */
+  --color-surface-glass: rgba(17, 15, 31, 0.78); /* 吸顶导航的半透明底，需配合回退色使用 */
+  --color-overlay: rgba(7, 6, 13, 0.78);         /* 移动菜单、弹层背后的压暗遮罩 */
+
+  /* 边框颜色：均由浅色文字色降低透明度得到，避免出现生硬的纯灰边 */
+  --color-border-subtle: rgba(247, 245, 255, 0.08);
+  --color-border: rgba(247, 245, 255, 0.14);
+  --color-border-strong: rgba(247, 245, 255, 0.28);
+  --color-border-blue: rgba(78, 123, 255, 0.45);
+  --color-border-violet: rgba(139, 92, 246, 0.45);
+
+  /* 键盘焦点与光效辅助色 */
+  --color-focus-ring: var(--color-text-primary);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+
+  /* 品牌渐变与光环：用于自绘声场光环、灯光边缘，避免大面积铺满背景 */
+  --gradient-stage: linear-gradient(120deg, var(--color-blue) 0%, var(--color-violet) 100%);
+  --gradient-halo: radial-gradient(
+    circle at 50% 50%,
+    rgba(78, 123, 255, 0.55) 0%,
+    rgba(139, 92, 246, 0.35) 42%,
+    rgba(139, 92, 246, 0) 72%
+  );
+
+  /* ==========================================================================
+     2. 字体与字重
+     英文大标题用醒目的压缩字体，中文标题用有速度感的得意黑，正文使用
+     系统中文黑体以保证首屏速度。字体文件后续自托管时沿用这些字体族名。
+     ========================================================================== */
+
+  --font-display-en: "Anton", "Arial Narrow", Impact, "Arial Black", sans-serif;
+  --font-display-zh: "Smiley Sans", "Smiley Sans Oblique", "得意黑", "PingFang SC",
+    "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-body: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC",
+    "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SFMono-Regular",
+    "Roboto Mono", Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+
+  /* ==========================================================================
+     3. 字号、行高与字距
+     字号以 rem 为基准；clamp(最小值, 流式值, 最大值) 会随视口平滑缩放，
+     因此在手机和桌面上都能保持合适的视觉比例。
+     ========================================================================== */
+
+  --font-size-display: clamp(4rem, 11.5vw, 11.5rem);      /* 页面主标题：64px → 最大 184px */
+  --font-size-section: clamp(2.5rem, 6vw, 5.5rem);        /* 区块标题：40px → 最大 88px */
+  --font-size-card: clamp(1.5rem, 2.4vw, 2.25rem);        /* 卡片标题：24px → 最大 36px */
+  --font-size-lead: clamp(1.125rem, 1.6vw, 1.375rem);     /* 导语、重点说明：18px → 最大 22px */
+  --font-size-body: clamp(1rem, 0.2vw + 0.95rem, 1.125rem); /* 正文：16px → 最大 18px */
+  --font-size-caption: 0.875rem;                          /* 辅助文字：14px */
+  --font-size-label: 0.8125rem;                           /* 标签、元信息：13px，不用于长正文 */
+
+  /* 行高不带单位，会继承当前元素的字号，避免出现固定行高错位 */
+  --line-height-tight: 0.9;    /* 英文超大字、倒计时数字 */
+  --line-height-heading: 1.1;  /* 中文大标题 */
+  --line-height-snug: 1.4;     /* 卡片标题、标签、短句 */
+  --line-height-body: 1.75;    /* 中文正文，留出舒适的行间呼吸 */
+
+  --letter-spacing-tight: -0.02em;  /* 大字号英文收紧字距 */
+  --letter-spacing-normal: 0em;     /* 中文正文保持自然字距 */
+  --letter-spacing-wide: 0.06em;    /* 短标签、按钮文字 */
+  --letter-spacing-wider: 0.14em;   /* 全大写英文元信息 */
+
+  /* ==========================================================================
+     4. 间距系统
+     基础阶梯遵循 4px 基准：4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96px。
+     小、中、大间距用于组件内部和组件之间；区块间距负责页面纵向节奏。
+     ========================================================================== */
+
+  --space-1: 0.25rem;   /* 4px  */
+  --space-2: 0.5rem;    /* 8px  */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-24: 6rem;     /* 96px */
+
+  /* 语义间距：小间距 12px、中间距 24px、大间距 48px */
+  --space-xs: var(--space-2);      /* 8px：图标与紧邻文字、极小缝隙 */
+  --space-sm: var(--space-3);      /* 12px：小间距，标签组、紧凑控件内边距 */
+  --space-md: var(--space-6);      /* 24px：中间距，卡片内边距、组件常规间隔 */
+  --space-lg: var(--space-12);     /* 48px：大间距，标题与内容、不同内容组之间 */
+  --space-xl: var(--space-16);     /* 64px：特大间距，桌面端内容组之间 */
+
+  /* 响应式间距：随视口缩放，并设置最小值和最大值 */
+  --space-section: clamp(5rem, 10vw, 9rem);          /* 区块上下间距：80px → 144px */
+  --space-section-compact: clamp(3.5rem, 7vw, 6rem); /* 紧凑区块间距：56px → 96px */
+  --space-gutter: clamp(1.5rem, 4vw, 4rem);          /* 页面左右安全边距：24px → 64px */
+  --space-grid-gap: clamp(1rem, 2.2vw, 2rem);        /* 卡片网格列间距：16px → 32px */
+
+  /* ==========================================================================
+     5. 布局常量
+     ========================================================================== */
+
+  --layout-max-width: 1320px;        /* 页面内容最大宽度 */
+  --layout-narrow-width: 820px;      /* 窄内容区：FAQ、说明文字 */
+  --layout-text-measure: 38rem;      /* 正文最佳阅读宽度，约 30–35 个中文字符 */
+  --layout-header-height: 4.5rem;    /* 吸顶导航高度：72px，供滚动定位留出偏移 */
+
+  /* ==========================================================================
+     6. 圆角
+     以 4/8px 为起点逐级增大；只有胶囊按钮、筛选标签使用全圆角。
+     ========================================================================== */
+
+  --radius-xs: 0.25rem;   /* 4px：小标记、勾选框细节 */
+  --radius-sm: 0.5rem;    /* 8px：输入框、小标签 */
+  --radius-md: 1rem;      /* 16px：中小卡片、信息块 */
+  --radius-lg: 1.5rem;    /* 24px：主卡片、海报卡 */
+  --radius-xl: 2rem;      /* 32px：入场证、大型面板 */
+  --radius-pill: 999px;   /* 胶囊：主按钮、筛选标签 */
+
+  /* 组件级别名：让组件按角色选择圆角 */
+  --radius-card: var(--radius-lg);
+  --radius-panel: var(--radius-xl);
+  --radius-button: var(--radius-pill);
+
+  /* 边框宽度：常规细线用 1px，强调边缘或焦点状态用 2px */
+  --border-width-sm: 1px;
+  --border-width-md: 2px;
+
+  /* ==========================================================================
+     7. 阴影与霓虹光晕
+     黑场中的光源靠光晕表现，但只用于局部元素；卡片常规层级使用黑色阴影。
+     ========================================================================== */
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.20);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.42);
+
+  --shadow-glow-blue: 0 0 48px rgba(78, 123, 255, 0.35);
+  --shadow-glow-violet: 0 0 72px rgba(139, 92, 246, 0.32);
+  --shadow-glow-lime: 0 0 36px rgba(216, 255, 87, 0.24);
+
+  /* ==========================================================================
+     8. 动效：持续时间、缓动曲线与常用过渡/运动参数
+     微交互使用短时长；首屏标题和滚动显现使用较长时长；光环呼吸用秒级周期。
+     无障碍要求：用户开启“减少动态效果”时，应在组件样式中关闭或弱化这些动画。
+     ========================================================================== */
+
+  --duration-fast: 150ms;      /* 悬停、按压、颜色反馈 */
+  --duration-base: 240ms;      /* 常规状态切换、卡片过渡 */
+  --duration-slow: 480ms;      /* 较大的位移或透明度变化 */
+  --duration-reveal: 720ms;    /* 首屏标题与滚动进入视口的显现动画 */
+  --duration-ambient: 18s;     /* 光环缓慢漂移、呼吸的完整周期 */
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);   /* 常规过渡 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);         /* 减速进入，适合显现 */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);     /* 对称往返，适合呼吸与漂移 */
+
+  /* 可直接赋给 transition 属性的组合，保证全站反馈节奏一致 */
+  --transition-colors: color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+  --transition-transform: transform var(--duration-base) var(--ease-out);
+
+  /* 动效幅度：滚动显现只上移一小段；悬停与按压只做轻微缩放 */
+  --motion-reveal-distance: 1.5rem;
+  --motion-hover-scale: 1.04;
+  --motion-press-scale: 0.98;
+
+  /* ==========================================================================
+     9. 页面层级 z-index
+     统一在本处规划遮挡顺序，避免各组件随意写 999、9999 导致层级失控。
+     ========================================================================== */
+
+  --z-below: -1;     /* 背景装饰、光环底层，位于正文下方 */
+  --z-base: 0;       /* 普通文档流 */
+  --z-raised: 10;    /* 同一组件内需要抬升的元素：标签、悬浮信息 */
+  --z-header: 100;   /* 吸顶导航栏 */
+  --z-overlay: 200;  /* 遮罩、移动端全屏菜单 */
+  --z-modal: 300;    /* 对话框、报名弹层（如后续启用） */
+  --z-toast: 400;    /* 全局轻提示，始终位于最上层 */
+}

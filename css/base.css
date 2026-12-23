@@ -1,0 +1,280 @@
+/**
+ * Campus Music Festival — 全局基础样式
+ * 设计方向：AFTER HOURS · 夜幕后场
+ *
+ * 本文件依赖 css/tokens.css，使用前请先加载 tokens.css。
+ * 这里只负责：元素默认样式重置、全站排版基础、通用内容容器、
+ * 以及全站共享的无障碍规则；按钮、卡片、导航和具体页面区块的样式
+ * 分别写在 components.css 与 sections.css 中。
+ */
+
+/* ==========================================================================
+   1. 盒模型与默认间距重置
+   让 width 包含内边距与边框，布局尺寸更可预测；统一清除浏览器默认的
+   外边距与内边距，之后再按组件需要主动设置间距。
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ==========================================================================
+   2. 文档根元素与页面基础
+   ========================================================================== */
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%; /* 防止 iOS 横屏时擅自放大文字 */
+  text-size-adjust: 100%;
+  color-scheme: dark;             /* 让表单控件与滚动条使用深色外观 */
+  scroll-padding-top: calc(var(--layout-header-height) + var(--space-4));
+  overflow-x: hidden;             /* 旧浏览器回退：避免横向滚动条 */
+  overflow-x: clip;               /* 现代浏览器：裁剪溢出且不创建滚动容器 */
+}
+
+/* 只有用户没有要求减少动态效果时，才启用平滑滚动 */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  min-height: 100vh;              /* 旧浏览器回退 */
+  min-height: 100svh;             /* 小视口单位：避免手机地址栏伸缩造成跳动 */
+  overflow-x: clip;               /* 再次兜底，阻止装饰元素把页面撑出横向滚动条 */
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   3. 排版基础
+   字号变量均为 rem / clamp()，会随视口缩放；具体区块的标题如需不同字体或
+   尺寸，可在对应样式中用类选择器覆盖这里的元素默认值。
+   ========================================================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-text-primary);
+  font-family: var(--font-display-zh);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-normal);
+  text-wrap: balance;             /* 支持的浏览器会自动平衡多行标题的长度 */
+}
+
+/* 首屏主标题：英文压缩大字，像音乐节主海报 */
+h1 {
+  font-family: var(--font-display-en);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  text-transform: uppercase;
+}
+
+h2 {
+  font-size: var(--font-size-section);
+}
+
+h3 {
+  font-size: var(--font-size-card);
+  line-height: var(--line-height-snug);
+}
+
+h4 {
+  font-size: var(--font-size-lead);
+  line-height: var(--line-height-snug);
+}
+
+h5 {
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+h6 {
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+}
+
+p {
+  text-wrap: pretty;
+  overflow-wrap: break-word;      /* 避免长网址或长单词撑破容器 */
+}
+
+/* 相邻段落之间留出适中距离，重置后正文仍然有呼吸感 */
+p + p {
+  margin-top: var(--space-md);
+}
+
+/* 行内语义标签 */
+strong,
+b {
+  font-weight: var(--font-weight-bold);
+}
+
+small {
+  font-size: var(--font-size-caption);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* ==========================================================================
+   4. 链接、列表与表单字体
+   ========================================================================== */
+
+a {
+  color: inherit;                 /* 不继承浏览器的蓝色链接，而是跟随所在环境 */
+  text-decoration: none;
+  transition: var(--transition-colors);
+}
+
+a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+a:active {
+  color: var(--color-blue);
+}
+
+/* 去掉默认项目符号与数字；需要时由组件按内容语义重新设置 */
+ul,
+ol {
+  list-style: none;
+}
+
+/* 表单控件默认使用浏览器字体，这里统一继承页面正文字体与文字颜色 */
+button,
+input,
+optgroup,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* ==========================================================================
+   5. 媒体元素
+   图片与视频默认不超出父容器，按比例缩放；即使图片尚未加载，
+   也不要显示成行内元素底部的多余空隙。
+   ========================================================================== */
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img,
+video {
+  height: auto;
+}
+
+iframe {
+  max-width: 100%;
+  border: 0;
+}
+
+/* ==========================================================================
+   6. 通用内容容器
+   用法：<div class="container">...</div>
+   宽度由 tokens.css 中的最大宽度控制，两侧边距使用流式页面边距：
+   手机 24px，平板逐渐增大，桌面最多 64px。容器始终水平居中。
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-gutter);
+}
+
+/* ==========================================================================
+   7. 无障碍与通用辅助工具
+   ========================================================================== */
+
+/* 键盘聚焦时给出清晰、统一的轮廓；鼠标点击通常不会触发 :focus-visible */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* 文本选中时使用品牌黄绿底与深色文字，保证高对比度 */
+::selection {
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+
+/* 仅供读屏软件读取、但视觉上隐藏的文本 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 带 hidden 属性的内容必须真正隐藏，即使组件设置了 display */
+[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   8. 尊重“减少动态效果”偏好
+   当系统或浏览器开启了减弱动态效果时：
+   - 关闭平滑滚动；
+   - 把所有动画与过渡压缩到近乎瞬时，并取消延迟和循环。
+   使用极短时长而不是直接删除动画，可保留 transitionend / animationend 事件，
+   避免依赖这些事件的脚本逻辑收不到通知。
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

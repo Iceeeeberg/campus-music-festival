@@ -1,0 +1,1680 @@
+/**
+ * Campus Music Festival — AFTER HOURS 页面区块样式
+ *
+ * 加载顺序：tokens.css → base.css → components.css → sections.css
+ * 本文件只负责首屏、活动介绍、阵容、日程、场地、报名、FAQ 与页脚的
+ * 布局和视觉表现。按钮、标签、卡片、区块标题等通用外观来自 components.css；
+ * 请勿在页面区块中重复定义全局设计变量。
+ *
+ * 视觉语言：
+ * - 深夜黑底、蓝紫舞台光、少量黄绿强调；
+ * - 大字号编辑式排版、细线、编号与声场光环；
+ * - 所有图像感视觉均由 CSS 渐变、边框和排版生成，不依赖外部图片。
+ * - 本文件不添加自动循环的装饰动画；交互过渡由 base.css 统一支持
+ *   prefers-reduced-motion，并在文件末尾补充关闭关键过渡。
+ */
+
+/* ==========================================================================
+   1. 顶部导航
+   --------------------------------------------------------------------------
+   建议结构：
+   <header class="site-header">
+     <div class="site-header__inner">
+       <a class="site-logo" href="#hero">Campus Music Festival</a>
+       <nav class="site-nav" id="primary-nav" aria-label="主导航">
+         <a class="site-nav__link" href="#about">活动介绍</a>
+         ...
+         <a class="btn btn--accent site-nav__cta" href="#registration">立即报名</a>
+       </nav>
+       <div class="site-header__actions">
+         <a class="btn btn--accent btn--small site-header__cta" href="#registration">立即报名</a>
+         <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+           <span class="site-header__toggle-icon" aria-hidden="true"></span>
+           <span class="sr-only">打开菜单</span>
+         </button>
+       </div>
+     </div>
+   </header>
+   JS 展开菜单时为 .site-header 添加 .site-header--open，并同步 aria-expanded；
+   页面滚动后添加 .site-header--scrolled。小于 1024px 时导航折叠为全屏菜单。
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--z-header);
+  border-bottom: var(--border-width-sm) solid transparent;
+  background-color: transparent;
+  transition: var(--transition-colors);
+}
+
+/* 滚动后的吸顶导航：旧浏览器使用不透明深色表面，支持的浏览器再启用玻璃模糊 */
+.site-header--scrolled {
+  border-bottom-color: var(--color-border);
+  background-color: var(--color-surface);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header--scrolled {
+    background-color: var(--color-surface-glass);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+}
+
+/* 移动菜单打开时，导航栏恢复为实色，保证下方菜单的连续性与可读性 */
+.site-header--open {
+  border-bottom-color: var(--color-border);
+  background-color: var(--color-bg-primary);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--layout-max-width);
+  min-height: var(--layout-header-height);
+  margin-inline: auto;
+  padding-inline: var(--space-gutter);
+}
+
+/* 站点文字标识：左侧是用 CSS 绘制的迷你“声场光环”，不是外部图片 */
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--space-3);
+  min-height: 2.75rem;                    /* 44px 可点击高度 */
+  color: var(--color-text-primary);
+  font-family: var(--font-display-en);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: var(--transition-colors);
+}
+
+.site-logo::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+  background-image:
+    radial-gradient(circle, var(--color-bg-primary) 0, var(--color-bg-primary) 22%, transparent 25%),
+    radial-gradient(circle, transparent 0, transparent 58%, var(--color-text-primary) 60%, var(--color-text-primary) 68%, transparent 71%),
+    var(--gradient-stage);
+  box-shadow: 0 0 0 var(--border-width-sm) var(--color-border-blue);
+}
+
+.site-logo:hover {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.site-logo:active {
+  color: var(--color-accent);
+}
+
+.site-logo:hover::before {
+  box-shadow: var(--shadow-glow-blue);
+}
+
+.site-logo:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  text-decoration: none;
+}
+
+/* 导航：默认是手机端全屏下拉菜单，隐藏但保留在 DOM 中等待 JS 切换 */
+.site-nav {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  height: calc(100vh - var(--layout-header-height));
+  height: calc(100svh - var(--layout-header-height));
+  padding: var(--space-4) var(--space-gutter) var(--space-8);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: var(--border-width-sm) solid var(--color-border);
+  background-color: var(--color-bg-primary);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.75rem);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-out),
+    visibility 0s linear var(--duration-base);
+}
+
+.site-header--open .site-nav {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition:
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+/* 手机端导航链接：大字号排版 + 行分隔线，指尖点击区域至少 64px 高 */
+.site-nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 4rem;
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width-sm) solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-display-zh);
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-normal);
+  text-decoration: none;
+  transition: var(--transition-colors);
+}
+
+/* 下划线是“当前/悬停/聚焦”的图形提示，不单靠文字颜色传达状态 */
+.site-nav__link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: var(--border-width-md);
+  background-color: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: var(--transition-transform);
+}
+
+.site-nav__link:hover,
+.site-nav__link:focus-visible,
+.site-nav__link:active,
+.site-nav__link--active,
+.site-nav__link[aria-current="true"],
+.site-nav__link[aria-current="location"],
+.site-nav__link[aria-current="page"] {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.site-nav__link:hover::after,
+.site-nav__link:focus-visible::after,
+.site-nav__link:active::after,
+.site-nav__link--active::after,
+.site-nav__link[aria-current="true"]::after,
+.site-nav__link[aria-current="location"]::after,
+.site-nav__link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.site-nav__link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* 菜单内的报名按钮：仅手机端显示；桌面端使用右侧的 .site-header__cta */
+.site-nav__cta {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: var(--space-6);
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+.site-header__cta {
+  display: none;
+}
+
+/* 汉堡菜单按钮：44×44px，三根线条由图标元素与其伪元素绘制 */
+.site-header__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: var(--border-width-sm) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: var(--transition-colors), var(--transition-transform);
+}
+
+.site-header__toggle:hover {
+  border-color: var(--color-blue);
+  background-color: var(--color-surface-raised);
+}
+
+.site-header__toggle:active {
+  transform: scale(var(--motion-press-scale));
+}
+
+.site-header__toggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.site-header__toggle-icon {
+  position: relative;
+  display: block;
+  width: 1.25rem;
+  height: var(--border-width-md);
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+  transition: var(--transition-colors);
+}
+
+.site-header__toggle-icon::before,
+.site-header__toggle-icon::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background-color: currentColor;
+  transition: var(--transition-transform), var(--transition-colors);
+}
+
+.site-header__toggle-icon::before {
+  transform: translateY(-6px);
+}
+
+.site-header__toggle-icon::after {
+  transform: translateY(6px);
+}
+
+/* 展开状态：中间线淡出，上下两条线交叉成关闭符号“×” */
+.site-header--open .site-header__toggle-icon,
+.site-header__toggle[aria-expanded="true"] .site-header__toggle-icon {
+  background-color: transparent;
+}
+
+.site-header--open .site-header__toggle-icon::before,
+.site-header__toggle[aria-expanded="true"] .site-header__toggle-icon::before {
+  transform: translateY(0) rotate(45deg);
+}
+
+.site-header--open .site-header__toggle-icon::after,
+.site-header__toggle[aria-expanded="true"] .site-header__toggle-icon::after {
+  transform: translateY(0) rotate(-45deg);
+}
+
+/* 桌面端（≥1024px）：横向导航、显示右侧报名按钮、隐藏汉堡按钮 */
+@media (min-width: 1024px) {
+  .site-header__toggle {
+    display: none;
+  }
+
+  .site-header__cta {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: static;
+    z-index: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(var(--space-4), 2.2vw, var(--space-8));
+    width: auto;
+    height: auto;
+    margin-inline: auto;
+    padding: 0;
+    overflow: visible;
+    overscroll-behavior: auto;
+    border-top: 0;
+    background-color: transparent;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    min-height: 2.75rem;                  /* 44px 触控高度 */
+    padding-block: var(--space-2);
+    border-bottom: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .site-nav__link::after {
+    bottom: 0.3rem;
+  }
+
+  .site-nav__cta {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   2. 首屏 Hero
+   --------------------------------------------------------------------------
+   构图：左侧/下方是超大英文标题、中文说明与行动按钮；右侧后方是一枚由
+   CSS 绘制的“声场光环”，由渐变、同心圆、倾斜轨道与柔光组成。
+   首屏不加载任何图片。装饰层全部 aria-hidden（由 HTML 负责），且位于
+   内容层下方，不会遮挡键盘焦点。
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--layout-header-height) + var(--space-12));
+  padding-bottom: var(--space-section-compact);
+  overflow: hidden;
+  overflow: clip;
+  background-color: var(--color-bg-primary);
+}
+
+/* 极淡的网格底纹：呼应演出流程图与舞台灯架，不喧宾夺主 */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below);
+  background-image:
+    linear-gradient(to right, var(--color-border-subtle) var(--border-width-sm), transparent var(--border-width-sm)),
+    linear-gradient(to bottom, var(--color-border-subtle) var(--border-width-sm), transparent var(--border-width-sm));
+  background-size: clamp(4rem, 8vw, 7rem) clamp(4rem, 8vw, 7rem);
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to bottom, var(--color-bg-primary), transparent 82%);
+  mask-image: linear-gradient(to bottom, var(--color-bg-primary), transparent 82%);
+  pointer-events: none;
+}
+
+.hero__content {
+  position: relative;
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-gutter);
+}
+
+/* 导语小标：黄绿短线 + 大写小字，像演出海报顶部的场次信息 */
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  max-width: 100%;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+}
+
+.hero__eyebrow::before {
+  content: "";
+  flex: 0 0 auto;
+  width: var(--space-8);
+  height: var(--border-width-md);
+  background-color: var(--color-accent);
+}
+
+/* 首屏标题：占据画面主导，三行以内形成强烈的海报式字块 */
+.hero__title {
+  position: relative;
+  max-width: 100%;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display-en);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.hero__title span {
+  display: block;
+}
+
+/* 可用 <em> 包住一个词，得到空心描边的编辑式海报效果；
+   不支持文字描边的浏览器会保留纯色文字，不会出现透明字。 */
+.hero__title em {
+  font-style: normal;
+  color: inherit;
+}
+
+@supports (-webkit-text-stroke: 1px currentColor) {
+  .hero__title em {
+    color: transparent;
+    -webkit-text-stroke: var(--border-width-md) var(--color-text-primary);
+  }
+}
+
+.hero__description {
+  max-width: var(--layout-text-measure);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lead);
+  line-height: var(--line-height-body);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.hero__description strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* 行动按钮：手机竖排占满宽度，从 480px 起并排显示、保持自然宽度 */
+.hero__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.hero__actions > .btn {
+  width: 100%;
+}
+
+@media (min-width: 480px) {
+  .hero__actions {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+  }
+
+  .hero__actions > .btn {
+    width: auto;
+  }
+}
+
+/* 首屏关键信息：日期、地点、开场时间。采用 <dl> 或语义等效结构 */
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  width: 100%;
+  max-width: var(--layout-text-measure);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--border-width-sm) solid var(--color-border);
+}
+
+.hero__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.hero__meta-label {
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+}
+
+.hero__meta-value {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 装饰视觉层：位于内容下方，不接收鼠标事件，不参与键盘焦点顺序 */
+.hero__visual {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-base);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero__visual::before {
+  display: none;                          /* 手机端隐藏外轨道，保持画面干净 */
+}
+
+.hero__visual::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 36%;
+  background: linear-gradient(to top, var(--color-bg-primary) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* 声场光环：一个巨大的圆形“舞台光源/黑胶唱片” */
+.hero__glow {
+  position: absolute;
+  top: clamp(5rem, 18vh, 10rem);
+  right: -9rem;
+  width: min(115vw, 25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(circle, var(--color-bg-primary) 0, var(--color-bg-primary) 26%, transparent 27%),
+    radial-gradient(circle, transparent 0, transparent 44%, var(--color-border-blue) 44.5%, var(--color-border-blue) 45.2%, transparent 46%),
+    var(--gradient-halo);
+  box-shadow: var(--shadow-glow-violet);
+  opacity: 0.55;
+}
+
+/* 内部的虚线与中心黄绿光点，让圆形更像音响单元或黑胶唱片 */
+.hero__glow::before {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border: var(--border-width-sm) dashed var(--color-border-blue);
+  border-radius: 50%;
+  opacity: 0.85;
+}
+
+.hero__glow::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9%;
+  height: 9%;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  box-shadow: var(--shadow-glow-lime);
+  transform: translate(-50%, -50%);
+}
+
+/* 平板（≥768px）：光环移到右侧并缩小，避免压在中文正文上降低对比度 */
+@media (min-width: 768px) {
+  .hero {
+    padding-top: calc(var(--layout-header-height) + var(--space-16));
+    padding-bottom: var(--space-section);
+  }
+
+  .hero__visual::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -18%;
+    display: block;
+    width: clamp(34rem, 64vw, 62rem);
+    aspect-ratio: 2.15 / 1;
+    border: var(--border-width-sm) solid var(--color-border);
+    border-radius: 50%;
+    transform: translateY(-50%) rotate(-16deg);
+  }
+
+  .hero__glow {
+    top: 50%;
+    right: -14rem;
+    width: clamp(24rem, 52vw, 40rem);
+    opacity: 0.5;
+    transform: translateY(-50%);
+  }
+}
+
+/* 桌面（≥1024px）：光环放大并提高亮度，成为与标题并置的主视觉 */
+@media (min-width: 1024px) {
+  .hero {
+    padding-top: calc(var(--layout-header-height) + clamp(var(--space-12), 8vw, var(--space-24)));
+  }
+
+  .hero__visual::before {
+    right: -8%;
+    width: clamp(42rem, 62vw, 66rem);
+  }
+
+  .hero__glow {
+    right: clamp(-16rem, -8vw, -3rem);
+    width: clamp(28rem, 44vw, 42rem);
+    opacity: 0.9;
+  }
+}
+
+/* ==========================================================================
+   3. 活动介绍
+   --------------------------------------------------------------------------
+   结构：.about > .container > .section-heading + .about__grid
+   每个 .about__item 由大号编号/数字 .about__number、小标题 <h3> 和说明组成。
+   手机单列；平板与桌面排成三列，像节目册中的三条策划手记。
+   ========================================================================== */
+
+.about {
+  position: relative;
+  padding-block: var(--space-section);
+  background-color: var(--color-bg-primary);
+}
+
+.about__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8) var(--space-grid-gap);
+}
+
+.about__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-top: var(--space-6);
+  border-top: var(--border-width-sm) solid var(--color-border);
+}
+
+.about__number {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.about__item h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display-zh);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+  text-wrap: balance;
+}
+
+.about__item p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* 间距已由 .about__item 的 gap 控制，避免相邻段落再叠加默认外边距 */
+.about__item p + p {
+  margin-top: 0;
+}
+
+@media (min-width: 768px) {
+  .about__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   4. 演出阵容
+   --------------------------------------------------------------------------
+   结构：.lineup > .container > .section-heading + .lineup__grid
+   每张 .artist-card 由 CSS 生成蓝紫色块/圆环与文字构成，完全不使用艺人照片。
+   可选：给主打音乐人加 .artist-card--featured，在平板和桌面跨两列。
+   ========================================================================== */
+
+.lineup {
+  position: relative;
+  padding-block: var(--space-section);
+  border-block: var(--border-width-sm) solid var(--color-border-subtle);
+  background-color: var(--color-surface);
+}
+
+.lineup__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-grid-gap);
+}
+
+.artist-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: clamp(19rem, 31vw, 24rem);
+  padding: clamp(var(--space-6), 2.5vw, var(--space-8));
+  overflow: hidden;
+  border: var(--border-width-sm) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.artist-card--featured {
+  border-color: var(--color-border-blue);
+  box-shadow: var(--shadow-md);
+}
+
+/* 主视觉抽象色块：每三张循环一次样式，让阵容墙有节奏变化 */
+.artist-card::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-16) * -1);
+  right: calc(var(--space-16) * -1);
+  z-index: var(--z-below);
+  width: clamp(11rem, 21vw, 17rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--gradient-stage);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* 细线轨道：与首屏的声场光环呼应 */
+.artist-card::after {
+  content: "";
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  z-index: var(--z-below);
+  width: clamp(8rem, 15vw, 12rem);
+  aspect-ratio: 1;
+  border: var(--border-width-sm) solid var(--color-border);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* 第 2、5、8… 张：旋转的紫色方块与虚线轨道 */
+.artist-card:nth-child(3n + 2)::before {
+  top: calc(var(--space-12) * -1);
+  right: calc(var(--space-12) * -1);
+  width: clamp(10rem, 19vw, 15rem);
+  border-radius: var(--radius-xl);
+  background: var(--color-violet);
+  opacity: 0.38;
+  transform: rotate(24deg);
+}
+
+.artist-card:nth-child(3n + 2)::after {
+  top: var(--space-4);
+  right: var(--space-4);
+  border-color: var(--color-border-violet);
+  border-style: dashed;
+}
+
+/* 第 3、6、9… 张：重复同心圆环与一颗黄绿小光点 */
+.artist-card:nth-child(3n)::before {
+  top: calc(var(--space-16) * -1);
+  right: calc(var(--space-16) * -1);
+  width: clamp(15rem, 27vw, 23rem);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0,
+    transparent 1rem,
+    var(--color-border-blue) 1.04rem,
+    var(--color-border-blue) 1.1rem,
+    transparent 1.14rem,
+    transparent 2.2rem
+  );
+  opacity: 1;
+}
+
+.artist-card:nth-child(3n)::after {
+  top: var(--space-8);
+  right: var(--space-8);
+  width: var(--space-3);
+  height: var(--space-3);
+  border: 0;
+  background-color: var(--color-accent);
+  box-shadow: var(--shadow-glow-lime);
+}
+
+.artist-card__genre {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-wider);
+  text-transform: uppercase;
+}
+
+.artist-card__genre::before {
+  content: "";
+  flex: 0 0 auto;
+  width: var(--space-2);
+  height: var(--border-width-md);
+  background-color: var(--color-accent);
+}
+
+.artist-card__name {
+  margin-top: auto;
+  color: var(--color-text-primary);
+  font-family: var(--font-display-zh);
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-normal);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.artist-card--featured .artist-card__name {
+  font-size: var(--font-size-section);
+}
+
+.artist-card__time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: var(--border-width-sm) solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-wide);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 平板两列，主打卡片占满一行；桌面三列，主打卡片占两列形成错落节奏 */
+@media (min-width: 768px) {
+  .lineup__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .artist-card--featured {
+    grid-column: span 2;
+    min-height: clamp(21rem, 34vw, 29rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lineup__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   5. 演出日程
+   --------------------------------------------------------------------------
+   结构：.schedule > .container > .section-heading + .schedule__list
+   每个 .schedule__item 包含 .schedule__time 与 .schedule__content。
+   手机上下堆叠；从 768px 起变成“左侧大号时间 + 右侧演出信息”的节目单。
+   ========================================================================== */
+
+.schedule {
+  position: relative;
+  padding-block: var(--space-section);
+  background-color: var(--color-bg-primary);
+}
+
+.schedule__list {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--border-width-sm) solid var(--color-border);
+}
+
+.schedule__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+  padding-block: clamp(var(--space-6), 2.5vw, var(--space-8));
+  border-bottom: var(--border-width-sm) solid var(--color-border);
+}
+
+.schedule__time {
+  display: block;
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-tight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; /* 时间范围保持完整单行，不拆成起止两行 */
+}
+
+.schedule__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.schedule__content h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display-zh);
+  font-size: var(--font-size-card);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.schedule__content p {
+  max-width: var(--layout-text-measure);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  overflow-wrap: break-word;
+}
+
+/* 间距已由 .schedule__content 的 gap 控制，取消相邻段落的额外上外边距 */
+.schedule__content p + p {
+  margin-top: 0;
+}
+
+.schedule__content .tag {
+  margin-top: var(--space-1);
+}
+
+@media (min-width: 768px) {
+  .schedule__item {
+    /* 上限 15rem：桌面端为 36px 等宽时间范围预留单行宽度 */
+    grid-template-columns: clamp(9rem, 22vw, 15rem) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+}
+
+/* ==========================================================================
+   6. 活动地点与到场指南
+   --------------------------------------------------------------------------
+   结构：
+   .venue > .container > .section-heading
+          > .venue__content > .venue__details + .venue__map-placeholder
+   .venue__map-placeholder 是用 CSS 网格、道路与雷达圆环绘制的演示示意地图，
+   不调用也不嵌入任何真实地图服务。地图仅作方向感示意，请勿当作真实导航。
+   ========================================================================== */
+
+.venue {
+  position: relative;
+  padding-block: var(--space-section);
+  border-block: var(--border-width-sm) solid var(--color-border-subtle);
+  background-color: var(--color-surface);
+}
+
+.venue__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.venue__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.venue__details h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-display-zh);
+  font-size: var(--font-size-card);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-snug);
+  text-wrap: balance;
+}
+
+.venue__details p,
+.venue__details address {
+  max-width: var(--layout-text-measure);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-style: normal;
+  line-height: var(--line-height-body);
+  overflow-wrap: break-word;
+}
+
+.venue__details p + p {
+  margin-top: 0;
+}
+
+.venue__details strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.venue__details ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+
+.venue__details li {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.venue__details li::marker {
+  color: var(--color-accent);
+}
+
+.venue__details .tag {
+  align-self: flex-start;
+}
+
+/* 演示地图占位：深色蓝图网格 + 同心雷达圈 + 斜向道路 + 黄绿位置点 */
+.venue__map-placeholder {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+  min-height: 19rem;
+  aspect-ratio: 4 / 3;
+  padding: clamp(var(--space-4), 3vw, var(--space-8));
+  overflow: hidden;
+  border: var(--border-width-sm) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background-color: var(--color-surface-raised);
+  background-image:
+    radial-gradient(
+      circle at 64% 36%,
+      transparent 0,
+      transparent calc(var(--space-8) - 1px),
+      var(--color-border-blue) var(--space-8),
+      var(--color-border-blue) calc(var(--space-8) + 1px),
+      transparent calc(var(--space-8) + 2px)
+    ),
+    radial-gradient(
+      circle at 64% 36%,
+      transparent 0,
+      transparent calc(var(--space-24) - 1px),
+      var(--color-border-violet) var(--space-24),
+      var(--color-border-violet) calc(var(--space-24) + 1px),
+      transparent calc(var(--space-24) + 2px)
+    ),
+    linear-gradient(var(--color-border-subtle) var(--border-width-sm), transparent var(--border-width-sm)),
+    linear-gradient(90deg, var(--color-border-subtle) var(--border-width-sm), transparent var(--border-width-sm));
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+  background-size: auto, auto, var(--space-8) var(--space-8), var(--space-8) var(--space-8);
+  box-shadow: var(--shadow-sm);
+}
+
+/* 斜向穿过的“校园道路”，为雷达图增加平面地图的空间感 */
+.venue__map-placeholder::before {
+  content: "";
+  position: absolute;
+  top: 66%;
+  left: -15%;
+  width: 130%;
+  height: clamp(2.5rem, 6vw, 4rem);
+  border-block: var(--border-width-sm) solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+/* 位置标记：黄绿圆点 + 柔和光晕，位于同心圆圆心附近 */
+.venue__map-placeholder::after {
+  content: "";
+  position: absolute;
+  top: 36%;
+  left: 64%;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  box-shadow:
+    0 0 0 var(--space-1) var(--color-border-subtle),
+    var(--shadow-glow-lime);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.venue__map-placeholder > * {
+  position: relative;
+  z-index: var(--z-raised);
+}
+
+.venue__map-placeholder > .corner-badge {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+}
+
+.venue__map-caption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: min(100%, 23rem);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-sm) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.venue__map-caption p {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 1024px) {
+  .venue__content {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: clamp(var(--space-8), 5vw, var(--space-16));
+  }
+}
+
+/* ==========================================================================
+   7. 报名区域
+   --------------------------------------------------------------------------
+   页面唯一的大面积亮色“入场证”：黄绿面板 + 深夜色文字 + 两侧票券缺口。
+   建议结构：
+   .registration > .container > .registration__panel
+     ├── .section-heading（本文件已自动改为深色文字）
+     └── form.registration__form
+            ├── .registration__field（label + input/select/textarea）
+            ├── .registration__notice（演示/隐私说明）
+            └── button.btn.btn--secondary（深色提交按钮）
+   面板内部所有焦点环改为深夜色，避免白色焦点环在黄绿底上不清晰。
+   ========================================================================== */
+
+.registration {
+  position: relative;
+  padding-block: var(--space-section);
+  background-color: var(--color-bg-primary);
+}
+
+.registration__panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  overflow: hidden;
+  padding: clamp(var(--space-6), 4vw, var(--space-16));
+  border-radius: var(--radius-panel);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: var(--shadow-lg);
+}
+
+/* 两侧票券缺口：圆形的颜色与页面背景一致，形成被裁切的通行证边缘 */
+.registration__panel::before,
+.registration__panel::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: 50%;
+  background-color: var(--color-bg-primary);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.registration__panel::before {
+  left: calc(var(--space-6) * -0.5);
+}
+
+.registration__panel::after {
+  right: calc(var(--space-6) * -0.5);
+}
+
+/* 黄绿面板内复用 .section-heading 时，将所有文字改为高对比深色 */
+.registration__panel .section-heading {
+  max-width: var(--layout-text-measure);
+}
+
+.registration__panel .section-heading__eyebrow,
+.registration__panel .section-heading__title,
+.registration__panel .section-heading__description {
+  color: var(--color-on-accent);
+}
+
+.registration__panel .section-heading__eyebrow::before {
+  background-color: var(--color-bg-primary);
+}
+
+.registration__panel :focus-visible {
+  outline-color: var(--color-bg-primary);
+}
+
+.registration__panel ::selection {
+  color: var(--color-on-accent);
+  background-color: var(--color-blue);
+}
+
+/* 面板内的普通文字链接使用深色下划线；不会影响 .btn 按钮 */
+.registration__panel a:not(.btn) {
+  color: var(--color-bg-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.registration__panel a:not(.btn):hover {
+  color: var(--color-bg-primary);
+  text-decoration-thickness: var(--border-width-md);
+}
+
+.registration__panel .status-dot {
+  color: var(--color-on-accent);
+}
+
+.registration__panel .status-dot::before {
+  background-color: var(--color-bg-primary);
+  box-shadow: none;
+}
+
+/* 黄绿标签在黄绿面板上会失去区分度，改用深夜底与冷白字 */
+.registration__panel .tag--accent {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.registration__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.registration__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.registration__field label {
+  color: var(--color-on-accent);
+  font-family: var(--font-body);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+/* 输入框使用深夜色表面，与黄绿面板形成清晰边界，文字为冷白高对比 */
+.registration__field input,
+.registration__field select,
+.registration__field textarea {
+  width: 100%;
+  min-height: 3rem;                       /* 48px，方便触控输入 */
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-sm) solid var(--color-border-blue);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-snug);
+  caret-color: var(--color-accent);
+  transition: var(--transition-colors);
+}
+
+.registration__field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.registration__field select {
+  cursor: pointer;
+}
+
+.registration__field option {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.registration__field input::placeholder,
+.registration__field textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+.registration__field input:hover,
+.registration__field select:hover,
+.registration__field textarea:hover {
+  border-color: var(--color-blue);
+}
+
+.registration__field input:focus-visible,
+.registration__field select:focus-visible,
+.registration__field textarea:focus-visible {
+  border-color: var(--color-blue);
+}
+
+/* 提交按钮占满表单宽度，深色按钮在黄绿底上是清晰的最终行动点 */
+.registration__form .btn {
+  width: 100%;
+}
+
+.registration__notice {
+  margin: 0;
+  color: var(--color-on-accent);
+  font-size: 0.9375rem; /* 重要辅助说明 15px：提升手机上隐私、演示与状态文字的可读性 */
+  line-height: 1.65;    /* 略收紧行高，抵消字号增大对面板高度的影响 */
+  overflow-wrap: break-word;
+}
+
+.registration__notice strong {
+  font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 1024px) {
+  .registration__panel {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    column-gap: clamp(var(--space-8), 5vw, var(--space-16));
+  }
+}
+
+/* ==========================================================================
+   8. 常见问题 FAQ
+   --------------------------------------------------------------------------
+   使用原生 <details class="faq__item"> + <summary class="faq__question">，
+   不依赖 JavaScript 即可展开/收起并支持键盘操作。
+   “+” 图标展开时旋转为 “×” 并填充黄绿色，状态变化有形状与颜色双重提示。
+   ========================================================================== */
+
+.faq {
+  position: relative;
+  padding-block: var(--space-section);
+  border-block: var(--border-width-sm) solid var(--color-border-subtle);
+  background-color: var(--color-surface);
+}
+
+.faq__list {
+  max-width: var(--layout-narrow-width);
+  border-top: var(--border-width-sm) solid var(--color-border);
+}
+
+.faq__item {
+  border-bottom: var(--border-width-sm) solid var(--color-border);
+}
+
+.faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+  padding-block: var(--space-4);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  cursor: pointer;
+  list-style: none;
+  transition: var(--transition-colors);
+}
+
+/* 移除 Safari 默认的三角形展开标记 */
+.faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.faq__question::after {
+  content: "+";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border: var(--border-width-sm) solid var(--color-border-strong);
+  border-radius: 50%;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-lead);
+  font-weight: var(--font-weight-regular);
+  line-height: 1;
+  transition: var(--transition-colors), var(--transition-transform);
+}
+
+.faq__question:hover,
+.faq__question:focus-visible {
+  color: var(--color-accent);
+}
+
+.faq__question:hover::after {
+  border-color: var(--color-blue);
+}
+
+.faq__item[open] > .faq__question {
+  color: var(--color-accent);
+}
+
+.faq__item[open] > .faq__question::after {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: rotate(45deg);
+}
+
+.faq__question:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xs);
+}
+
+.faq__answer {
+  max-width: var(--layout-text-measure);
+  padding: 0 var(--space-8) var(--space-6) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  overflow-wrap: break-word;
+}
+
+.faq__answer a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.faq__answer a:hover {
+  color: var(--color-text-primary);
+}
+
+/* ==========================================================================
+   9. 页脚
+   --------------------------------------------------------------------------
+   建议结构：
+   .site-footer > .site-footer__inner
+     ├── .site-footer__top > .site-footer__brand + .site-footer__links
+     └── .site-footer__bottom
+   .site-footer__links 直接包含导航链接；每个链接高度至少 44px。
+   ========================================================================== */
+
+.site-footer {
+  padding-block: clamp(var(--space-12), 6vw, var(--space-16)) var(--space-8);
+  border-top: var(--border-width-sm) solid var(--color-border);
+  background-color: var(--color-bg-primary);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin-inline: auto;
+  padding-inline: var(--space-gutter);
+}
+
+.site-footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-6);
+}
+
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 26rem;
+}
+
+.site-footer__brand p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  text-wrap: pretty;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.site-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;                    /* 44px 触控高度 */
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-snug);
+  letter-spacing: var(--letter-spacing-wide);
+  text-decoration: none;
+  transition: var(--transition-colors);
+}
+
+.site-footer__links a:hover {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.site-footer__links a:active {
+  color: var(--color-accent);
+}
+
+.site-footer__links a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-top: var(--space-6);
+  border-top: var(--border-width-sm) solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-body);
+}
+
+.site-footer__bottom p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   10. 区块间的统一呼吸与减少动态效果
+   ========================================================================== */
+
+/* 各内容区块的标题与下方内容保持一致的距离；报名面板内标题不参与 */
+.about .section-heading,
+.lineup .section-heading,
+.schedule .section-heading,
+.venue .section-heading,
+.faq .section-heading {
+  margin-bottom: clamp(var(--space-8), 5vw, var(--space-16));
+}
+
+/* base.css 已全局压缩动画与过渡；这里额外关闭本文件新增的过渡与菜单位移，
+   保留菜单/问答图标的即时形状变化，不削弱状态识别。 */
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-nav,
+  .site-nav__link,
+  .site-nav__link::after,
+  .site-header__toggle,
+  .site-header__toggle-icon,
+  .site-header__toggle-icon::before,
+  .site-header__toggle-icon::after,
+  .site-logo,
+  .site-logo::before,
+  .faq__question,
+  .faq__question::after,
+  .faq__answer a,
+  .registration__field input,
+  .registration__field select,
+  .registration__field textarea,
+  .site-footer__links a {
+    transition: none;
+  }
+
+  .site-nav,
+  .site-header--open .site-nav {
+    transform: none;
+  }
+}

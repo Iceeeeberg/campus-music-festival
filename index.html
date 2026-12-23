@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AFTER HOURS · 夜幕后场｜校园音乐节概念演示</title>
+  <meta name="description" content="AFTER HOURS · 夜幕后场是一份虚构的校园音乐节概念演示：五组虚构音乐人、一张从傍晚到夜深的节目单，以及一次不会真正收集信息的报名体验。">
+  <meta name="theme-color" content="#07060D">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+</head>
+<body>
+  <!-- 顶部导航：桌面端横向展开，小于 1024px 时由按钮切换为全屏菜单 -->
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-logo" href="#hero" aria-label="AFTER HOURS · 夜幕后场，返回页首">AFTER HOURS</a>
+
+      <nav class="site-nav" id="primary-nav" aria-label="主导航">
+        <a class="site-nav__link" href="#about">活动介绍</a>
+        <a class="site-nav__link" href="#lineup">演出阵容</a>
+        <a class="site-nav__link" href="#schedule">演出日程</a>
+        <a class="site-nav__link" href="#venue">到场指南</a>
+        <a class="site-nav__link" href="#faq">常见问题</a>
+        <a class="btn btn--accent site-nav__cta" href="#registration">立即报名</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="btn btn--accent btn--small site-header__cta" href="#registration">立即报名</a>
+        <button
+          class="site-header__toggle"
+          type="button"
+          aria-label="打开导航菜单"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+        >
+          <span class="site-header__toggle-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 1. 首屏 Hero：声场光环完全由 CSS 绘制 -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero__visual" aria-hidden="true">
+        <div class="hero__glow"></div>
+      </div>
+
+      <div class="hero__content">
+        <p class="hero__eyebrow">
+          <span class="tag tag--accent">概念演示</span>
+          <span>AFTER HOURS · 2027 春季校园音乐节</span>
+        </p>
+
+        <h1 class="hero__title" id="hero-title">
+          <span>After</span>
+          <span><em>Hours</em></span>
+          <span class="section-heading__title">夜幕后场</span>
+        </h1>
+
+        <p class="hero__description">
+          下课铃响，草坪上的灯慢慢亮起来。夜幕后场把校园里的原创乐队、卧室制作人和下了晚课还不肯散场的人，都请到同一片草地上。带上学生证和一点点勇气，从傍晚听到夜深。
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn--accent" href="#registration">立即报名</a>
+          <a class="btn btn--secondary" href="#lineup">了解阵容</a>
+        </div>
+
+        <dl class="hero__meta">
+          <div class="hero__meta-item">
+            <dt class="hero__meta-label">日期 / DATE</dt>
+            <dd class="hero__meta-value"><time datetime="2027-05-22">2027.05.22</time> · 周六</dd>
+          </div>
+          <div class="hero__meta-item">
+            <dt class="hero__meta-label">地点 / VENUE</dt>
+            <dd class="hero__meta-value">知夏大学 · 东区草坪（虚构）</dd>
+          </div>
+          <div class="hero__meta-item">
+            <dt class="hero__meta-label">时间 / TIME</dt>
+            <dd class="hero__meta-value">17:30 入场 · 22:45 散场</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 2. 活动介绍 -->
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <header class="section-heading">
+          <p class="section-heading__eyebrow">
+            <span>ABOUT · 活动介绍</span>
+            <span class="tag tag--accent">概念演示</span>
+          </p>
+          <h2 class="section-heading__title" id="about-title">下课以后，<br>把音量交给现场。</h2>
+          <p class="section-heading__description">
+            AFTER HOURS · 夜幕后场是一份发生在虚构校园「知夏大学」的夜间音乐节概念提案。我们想把舞台搭在平时路过的草坪上，让校园里的原创乐队、卧室制作人和下了晚课还不想回宿舍的人，共享同一片夜色。
+          </p>
+        </header>
+
+        <div class="about__grid">
+          <article class="about__item">
+            <span class="about__number" aria-hidden="true">01</span>
+            <h3>把草坪变成现场</h3>
+            <p>不搭在体育馆里，就在平时赶课的东区草坪。铺一块野餐垫、领一只荧光手环，灯光亮起之后，前排和后排都是现场的一部分。</p>
+          </article>
+          <article class="about__item">
+            <span class="about__number" aria-hidden="true">02</span>
+            <h3>只唱自己写的歌</h3>
+            <p>从宿舍录的小样、社团排练室里的半成品，到第一次站上正式舞台。五组虚构音乐人，代表着校园里那些还在生长、还没被听够的原创声音。</p>
+          </article>
+          <article class="about__item">
+            <span class="about__number" aria-hidden="true">03</span>
+            <h3>从傍晚听到夜深</h3>
+            <p>夕阳落下时入场，等压轴结束再慢慢散场。没有座位号，也不用正襟危坐；站到哪里，哪里就是你的位置。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 演出阵容：五组虚构演出单位，全部使用 CSS 视觉 -->
+    <section class="lineup" id="lineup" aria-labelledby="lineup-title">
+      <div class="container">
+        <header class="section-heading">
+          <p class="section-heading__eyebrow">
+            <span>LINEUP · 演出阵容</span>
+            <span class="tag tag--accent">概念演示</span>
+          </p>
+          <h2 class="section-heading__title" id="lineup-title">把校园里的新声，<br>一组一组请上台。</h2>
+          <p class="section-heading__description">
+            一组压轴与四组校园新声，共五组虚构演出单位。以下名称、音乐风格与演出时间均为概念演示资料，不对应任何真实乐队、艺人与演出；如有雷同，纯属巧合。
+          </p>
+        </header>
+
+        <div class="lineup__grid">
+          <article class="artist-card artist-card--featured" aria-labelledby="artist-slow-galaxy">
+            <p class="artist-card__genre">梦幻流行 / DREAM POP · 压轴</p>
+            <h3 class="artist-card__name" id="artist-slow-galaxy">慢速银河</h3>
+            <p class="artist-card__time">
+              <time datetime="2027-05-22T21:50:00+08:00">21:50</time>
+              <span aria-hidden="true">·</span>
+              <span>主舞台 · 35 分钟</span>
+            </p>
+          </article>
+
+          <article class="artist-card" aria-labelledby="artist-zero-g">
+            <p class="artist-card__genre">合成器流行 / SYNTH POP</p>
+            <h3 class="artist-card__name" id="artist-zero-g">失重广播</h3>
+            <p class="artist-card__time">
+              <time datetime="2027-05-22T18:30:00+08:00">18:30</time>
+              <span aria-hidden="true">·</span>
+              <span>主舞台 · 35 分钟</span>
+            </p>
+          </article>
+
+          <article class="artist-card" aria-labelledby="artist-8am-pod">
+            <p class="artist-card__genre">校园朋克 / CAMPUS PUNK</p>
+            <h3 class="artist-card__name" id="artist-8am-pod">早八逃生舱</h3>
+            <p class="artist-card__time">
+              <time datetime="2027-05-22T19:20:00+08:00">19:20</time>
+              <span aria-hidden="true">·</span>
+              <span>主舞台 · 35 分钟</span>
+            </p>
+          </article>
+
+          <article class="artist-card" aria-labelledby="artist-daylight-insomnia">
+            <p class="artist-card__genre">另类摇滚 / ALT ROCK</p>
+            <h3 class="artist-card__name" id="artist-daylight-insomnia">白昼失眠</h3>
+            <p class="artist-card__time">
+              <time datetime="2027-05-22T20:10:00+08:00">20:10</time>
+              <span aria-hidden="true">·</span>
+              <span>主舞台 · 35 分钟</span>
+            </p>
+          </article>
+
+          <article class="artist-card" aria-labelledby="artist-blue-hour">
+            <p class="artist-card__genre">爵士放克 / JAZZ FUNK</p>
+            <h3 class="artist-card__name" id="artist-blue-hour">蓝色时刻</h3>
+            <p class="artist-card__time">
+              <time datetime="2027-05-22T21:00:00+08:00">21:00</time>
+              <span aria-hidden="true">·</span>
+              <span>主舞台 · 35 分钟</span>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 演出日程：出场时间与上方阵容卡片保持一致 -->
+    <section class="schedule" id="schedule" aria-labelledby="schedule-title">
+      <div class="container">
+        <header class="section-heading">
+          <p class="section-heading__eyebrow">
+            <span>SCHEDULE · 演出日程</span>
+            <span class="tag tag--accent">概念演示</span>
+          </p>
+          <h2 class="section-heading__title" id="schedule-title">天还没黑透，<br>第一声鼓先落地。</h2>
+          <p class="section-heading__description">
+            2027 年 5 月 22 日（周六）傍晚，知夏大学东区草坪。以下为概念演示流程；出场顺序与时间段只用于展示页面，并非真实演出安排。
+          </p>
+        </header>
+
+        <ol class="schedule__list">
+          <li class="schedule__item">
+            <p class="schedule__time">
+              <time datetime="2027-05-22T17:30:00+08:00">17:30</time><span aria-hidden="true">–</span><time datetime="2027-05-22T18:15:00+08:00">18:15</time>
+            </p>
+            <div class="schedule__content">
+              <h3>入场 · 草坪预热</h3>
+              <p>开放入场，领取概念手环。沿着灯串逛一圈社团摊位，草坪音响会先放一段松弛的入场歌单，等天色慢慢暗下来。</p>
+              <span class="tag">草坪入场</span>
+            </div>
+          </li>
+          <li class="schedule__item">
+            <p class="schedule__time">
+              <time datetime="2027-05-22T18:30:00+08:00">18:30</time><span aria-hidden="true">–</span><time datetime="2027-05-22T19:05:00+08:00">19:05</time>
+            </p>
+            <div class="schedule__content">
+              <h3>失重广播</h3>
+              <p>合成器流行。把宿舍里的八位机旋律搬上草坪，第一拍落下，晚风开始有了低频。</p>
+              <span class="tag">主舞台</span>
+            </div>
+          </li>
+          <li class="schedule__item">
+            <p class="schedule__time">
+              <time datetime="2027-05-22T19:20:00+08:00">19:20</time><span aria-hidden="true">–</span><time datetime="2027-05-22T19:55:00+08:00">19:55</time>
+            </p>
+            <div class="schedule__content">
+              <h3>早八逃生舱</h3>
+              <p>校园朋克。快、直接、不绕弯，献给所有在早八闹钟里挣扎过的人；三分钟一首，唱完就笑。</p>
+              <span class="tag">主舞台</span>
+            </div>
+          </li>
+          <li class="schedule__item">
+            <p class="schedule__time">
+              <time datetime="2027-05-22T20:10:00+08:00">20:10</time><span aria-hidden="true">–</span><time datetime="2027-05-22T20:45:00+08:00">20:45</time>
+            </p>
+            <div class="schedule__content">
+              <h3>白昼失眠</h3>
+              <p>另类摇滚。吉他噪音把天边最后一点蓝推进夜色里，适合跟着鼓点，把一周攒下的疲惫都甩掉。</p>
+              <span class="tag">主舞台</span>
+            </div>
+          </li>
+          <li class="schedule__item">
+            <p class="schedule__time">
+              <time datetime="2027-05-22T21:00:00+08:00">21:00</time><span aria-hidden="true">–</span><time datetime="2027-05-22T21:35:00+08:00">21:35</time>
+            </p>
+            <div class="schedule__content">
+              <h3>蓝色时刻</h3>
+              <p>爵士放克。贝斯线接手夜色，萨克斯和合成器即兴对话，让草坪变成一间没有墙的俱乐部。</p>
+              <span class="tag">主舞台</span>
+            </div>
+          </li>
+          <li class="schedule__item">
+            <p class="schedule__time">
+              <time datetime="2027-05-22T21:50:00+08:00">21:50</time><span aria-hidden="true">–</span><time datetime="2027-05-22T22:25:00+08:00">22:25</time>
+            </p>
+            <div class="schedule__content">
+              <h3>慢速银河</h3>
+              <p>梦幻流行，压轴出场。合唱还没散，灯光先慢下来；请把手机手电筒留给最后一首返场曲。</p>
+              <span class="tag tag--purple">压轴 · 主舞台</span>
+            </div>
+          </li>
+          <li class="schedule__item">
+            <p class="schedule__time">
+              <time datetime="2027-05-22T22:25:00+08:00">22:25</time><span aria-hidden="true">–</span><time datetime="2027-05-22T22:45:00+08:00">22:45</time>
+            </p>
+            <div class="schedule__content">
+              <h3>散场电台 · Afterglow</h3>
+              <p>灯光调暗，草坪音响切到不插电歌单。不急着走的人，可以坐在原地听完最后一首，再慢慢往校门方向散场。</p>
+              <span class="tag tag--blue">Afterglow · 散场</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. 活动地点与到场指南：地图完全由 CSS 绘制，仅为虚构示意 -->
+    <section class="venue" id="venue" aria-labelledby="venue-title">
+      <div class="container">
+        <header class="section-heading">
+          <p class="section-heading__eyebrow">
+            <span>VENUE · 到场指南</span>
+            <span class="tag tag--accent">概念演示</span>
+          </p>
+          <h2 class="section-heading__title" id="venue-title">出了教学楼，<br>往草坪的灯走。</h2>
+          <p class="section-heading__description">
+            活动地点是虚构校园「知夏大学」的东区草坪。以下地址、交通与地图均为概念演示设定，不对应真实地点，也不能作为出行导航依据。
+          </p>
+        </header>
+
+        <div class="venue__content">
+          <div class="venue__details">
+            <span class="tag tag--blue">虚构场地 · 东区草坪</span>
+            <h3>知夏大学 · 东区草坪（虚构场地）</h3>
+            <address>
+              春和路 88 号 · 知夏大学东门内<br>
+              （演示地址，不对应真实地点）
+            </address>
+            <p>
+              <strong>怎么来：</strong>概念设定里，可以乘校园巴士东门线到「东门站」，下车后沿主路步行约 5 分钟；也可以乘地铁到「春和路站」B 口，沿春和路直行约 12 分钟。
+            </p>
+            <p>
+              <strong>入场提示：</strong>设定中 17:30 开放入场，请带好学生证与一只空水杯。草坪没有固定座位，可以带上野餐垫；散场时记得把自己的垃圾带走。
+            </p>
+            <ul>
+              <li>虚构校园巴士：东门线至「东门站」，步行约 5 分钟。</li>
+              <li>虚构地铁：春和路站 B 口，沿春和路直行约 12 分钟。</li>
+              <li>散场提示：22:45 前结束，东门设有临时指路牌（概念设定）。</li>
+            </ul>
+          </div>
+
+          <div
+            class="venue__map-placeholder"
+            role="img"
+            aria-label="概念演示场地示意图：知夏大学东区草坪位于虚构校园东门内，从东门沿主路步行约五分钟。该图仅为虚构示意，不代表真实地理位置。"
+          >
+            <span class="corner-badge corner-badge--accent">DEMO MAP · 虚构示意</span>
+            <div class="venue__map-caption">
+              <span class="status-dot status-dot--blue">示意位置 · 东区草坪</span>
+              <p>知夏大学东门进入后，沿主路步行约 5 分钟<br>（虚构场地，非真实导航）</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 报名区域：纯演示表单，没有真实 action 地址，不收集或保存数据 -->
+    <section class="registration" id="registration" aria-labelledby="registration-title">
+      <div class="container">
+        <div class="registration__panel">
+          <header class="section-heading">
+            <p class="section-heading__eyebrow">
+              <span>REGISTRATION · 报名入场</span>
+              <span class="tag tag--accent">演示表单</span>
+            </p>
+            <h2 class="section-heading__title" id="registration-title">留一个位置，<br>现场见。</h2>
+            <p class="section-heading__description">
+              设定里，夜晚的草坪向所有在校学生开放；现实里，这一页只是一次报名界面的概念演示。填完下面的表单不会真的替你留座，但可以看看它如何工作。
+            </p>
+          </header>
+
+          <form class="registration__form" id="registration-form" method="post" aria-describedby="registration-notice">
+            <div class="registration__field">
+              <label for="registration-name">姓名（必填）</label>
+              <input
+                type="text"
+                id="registration-name"
+                name="name"
+                autocomplete="name"
+                placeholder="例如：林同学"
+                required
+              >
+            </div>
+
+            <div class="registration__field">
+              <label for="registration-email">邮箱（必填）</label>
+              <input
+                type="email"
+                id="registration-email"
+                name="email"
+                autocomplete="email"
+                inputmode="email"
+                placeholder="name@example.com"
+                required
+              >
+            </div>
+
+            <div class="registration__field">
+              <label for="registration-school">学校 / 院系（选填）</label>
+              <input
+                type="text"
+                id="registration-school"
+                name="school"
+                autocomplete="organization"
+                placeholder="例如：知夏大学 · 新闻学院"
+              >
+            </div>
+
+            <p class="registration__notice" id="registration-notice">
+              <strong>演示表单：</strong>当前页面不会收集、发送或保存你的个人信息。提交只用于展示交互效果，请勿填写真实姓名或常用邮箱。
+            </p>
+
+            <button class="btn btn--secondary" type="submit">提交演示报名</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 常见问题：原生 details / summary，不依赖脚本即可展开 -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <header class="section-heading">
+          <p class="section-heading__eyebrow">
+            <span>FAQ · 常见问题</span>
+            <span class="tag tag--accent">概念演示</span>
+          </p>
+          <h2 class="section-heading__title" id="faq-title">先把想问的，<br>问清楚。</h2>
+          <p class="section-heading__description">
+            从活动真假、演出阵容到入场设定，关于这场概念演示，先把常见的问题说在前面。
+          </p>
+        </header>
+
+        <div class="faq__list">
+          <details class="faq__item" open>
+            <summary class="faq__question">这真的是一场可以参加的音乐节吗？</summary>
+            <div class="faq__answer">
+              <p>不是。AFTER HOURS · 夜幕后场及其中的「知夏大学」都是虚构概念，页面上的日期、场地、阵容和流程仅用于设计演示。这里没有真实演出，也不提供真实票务或现场接待。</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__question">演出阵容和日程是真实安排吗？</summary>
+            <div class="faq__answer">
+              <p>不是。慢速银河、失重广播、早八逃生舱、白昼失眠与蓝色时刻均为虚构演出单位，名称、风格和出场时间均为概念设定；如有雷同，纯属巧合。若用于真实活动，请替换为已确认的信息与授权素材。</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__question">填写报名表会发生什么？</summary>
+            <div class="faq__answer">
+              <p>不会发生真实报名。当前页面没有连接任何数据提交地址，不会收集、发送或保存你填写的信息；请把它当作报名界面的演示，不要填写真实姓名或常用邮箱。</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__question">概念设定里的入场规则是什么？</summary>
+            <div class="faq__answer">
+              <p>在虚构设定中，活动面向知夏大学在校学生开放，凭学生证免费入场，17:30 开始入场，草坪为无固定座位区。以上只是世界观的一部分，并非真实活动政策。</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__question">下雨或临时变动怎么办？</summary>
+            <div class="faq__answer">
+              <p>这份概念方案没有真实的天气预案。若未来用于实际活动，需要由主办方另行公布雨天场地、时间调整与相关规则；页面里的所有时间都只是演示数据。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚：品牌介绍、页面导航与概念演示版权说明 -->
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          <a class="site-logo" href="#hero" aria-label="AFTER HOURS · 夜幕后场，返回页首">AFTER HOURS</a>
+          <p>
+            夜幕后场是一份虚构的校园音乐节概念设计：把草坪变成夜间现场，把下课后的时间交给原创声音。页面中的活动、阵容、场地与报名均为演示内容。
+          </p>
+        </div>
+
+        <nav class="site-footer__links" aria-label="页脚导航">
+          <a href="#about">活动介绍</a>
+          <a href="#lineup">演出阵容</a>
+          <a href="#schedule">演出日程</a>
+          <a href="#venue">到场指南</a>
+          <a href="#registration">报名演示</a>
+          <a href="#faq">常见问题</a>
+          <a href="#hero">回到顶部</a>
+        </nav>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>© 2027 AFTER HOURS · 夜幕后场 — 概念设计演示，非真实活动。</p>
+        <p>虚构活动资料 · 不收集或保存任何报名信息</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript 入口：ES Module，由 main.js 统一初始化各交互模块 -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
